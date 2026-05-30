@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Helios by Hamza Ameer - Smart Solar ROI Calculator & Dashboard</title>
+  <meta name="description" content="Calculate your solar system requirements, detailed financial ROI, payback period, and build a custom home load profile with the Helios Solar Calculator.">
+  
+  <!-- Modern Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- Print Only Header -->
+  <div class="print-header hidden-screen">
+    <h1>Helios by Hamza Ameer - Solar Proposal</h1>
+    <p class="subtitle">Custom Energy Sizing, Appliance Matching & ROI Report</p>
+    <div class="print-meta-grid">
+      <p>Prepared by: <strong>Hamza Ameer</strong></p>
+      <p>Date: <span id="print-date"></span></p>
+    </div>
+  </div>
+
+  <!-- Background Glows -->
+  <div class="glow-bg glow-primary"></div>
+  <div class="glow-bg glow-secondary"></div>
+
+  <!-- Main SaaS Dashboard Layout Wrapper -->
+  <div class="app-layout">
+    
+    <!-- LEFT SIDEBAR (Desktop) -->
+    <aside class="app-sidebar">
+      <div class="sidebar-brand">
+        <div class="logo">
+          <i data-lucide="sun" class="sun-icon"></i>
+          <span>Helios<span class="highlight">Solar</span></span>
+        </div>
+        <div class="brand-subtitle">by Hamza Ameer</div>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-tab="scanner">
+          <i data-lucide="file-text"></i>
+          <span>Bill Scanner</span>
+        </button>
+        <button class="nav-item" data-tab="profiler">
+          <i data-lucide="calculator"></i>
+          <span>Appliance Profiler</span>
+        </button>
+        <button class="nav-item" data-tab="dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>ROI Calculator</span>
+        </button>
+        <button class="nav-item" data-tab="financials">
+          <i data-lucide="trending-up"></i>
+          <span>Financial Reports</span>
+        </button>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <p class="footer-title">Helios Premium Solar</p>
+        <p>&copy; 2026. Made in Pakistan.</p>
+      </div>
+    </aside>
+
+    <!-- RIGHT CONTENT AREA -->
+    <div class="main-content-wrapper">
+      
+      <!-- Topbar Header -->
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <h1 id="current-page-title">Bill Scanner</h1>
+        </div>
+        
+        <div class="header-actions">
+          <div id="premium-api-badge" class="badge badge-premium hidden">
+            <i data-lucide="shield-check" class="icon-emerald" style="width: 14px; height: 14px;"></i>
+            <span>Scanner Active</span>
+          </div>
+          <button id="btn-print-proposal" class="btn btn-secondary btn-icon-text" title="Download PDF Proposal">
+            <i data-lucide="file-down" style="width: 16px; height: 16px;"></i>
+            <span>Download Proposal</span>
+          </button>
+          <button id="btn-open-settings" class="btn btn-icon btn-secondary" title="API Settings">
+            <i data-lucide="settings"></i>
+            <span>API Config</span>
+          </button>
+          <a href="https://github.com" target="_blank" class="btn btn-icon btn-primary" id="btn-github-link">
+            <i data-lucide="github"></i>
+            <span>GitHub</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Content Scroll Container -->
+      <div class="content-container">
+
+        <!-- TAB 1: DASHBOARD (Overview & Inputs) -->
+        <section id="tab-page-dashboard" class="tab-page-content hidden-tab">
+          <div class="grid-layout">
+            
+            <!-- Left: Inputs -->
+            <div class="left-panel flex-col">
+              <div class="card glass-card parameters-card flex-grow">
+                <div class="card-header">
+                  <div class="card-title">
+                    <i data-lucide="sliders" class="icon-green"></i>
+                    <h2>System Parameters</h2>
+                  </div>
+                  <button id="btn-reset-inputs" class="btn btn-xs btn-text" title="Reset to Defaults">Reset</button>
+                </div>
+
+                <div class="sliders-list">
+                  <!-- Monthly Bill -->
+                  <div class="slider-group">
+                    <div class="slider-labels">
+                      <label for="input-monthly-bill">Avg. Monthly Bill</label>
+                      <span class="slider-value" id="val-monthly-bill">Rs. 0</span>
+                    </div>
+                    <input type="range" id="input-monthly-bill" min="0" max="150000" step="500" value="0" class="custom-slider">
+                  </div>
+
+                  <!-- Electricity Tariff -->
+                  <div class="slider-group">
+                    <div class="slider-labels">
+                      <label for="input-tariff-rate">Electricity Rate (per kWh)</label>
+                      <span class="slider-value" id="val-tariff-rate">Rs. 0.00</span>
+                    </div>
+                    <input type="range" id="input-tariff-rate" min="0" max="80" step="1" value="0" class="custom-slider">
+                  </div>
+
+                  <!-- Sun Hours -->
+                  <div class="slider-group">
+                    <div class="slider-labels">
+                      <label for="input-sun-hours" title="Average hours of peak sunlight per day in your region">Daily Sunlight Hours</label>
+                      <span class="slider-value" id="val-sun-hours">0.0 hrs</span>
+                    </div>
+                    <input type="range" id="input-sun-hours" min="0.0" max="8.0" step="0.1" value="0.0" class="custom-slider">
+                  </div>
+
+                  <!-- Battery Backup -->
+                  <div class="slider-group">
+                    <div class="slider-labels">
+                      <label for="input-battery-capacity">Battery Storage (Optional)</label>
+                      <span class="slider-value" id="val-battery-capacity">0 kWh</span>
+                    </div>
+                    <input type="range" id="input-battery-capacity" min="0" max="30" step="5" value="0" class="custom-slider">
+                    <p class="slider-hint">Adding batteries increases self-consumption but adds upfront costs.</p>
+                  </div>
+
+                  <!-- Solar Installation Cost -->
+                  <div class="slider-group">
+                    <div class="slider-labels">
+                      <label for="input-solar-cost">Solar System Cost (per Watt)</label>
+                      <span class="slider-value" id="val-solar-cost">Rs. 180.00</span>
+                    </div>
+                    <input type="range" id="input-solar-cost" min="0" max="400" step="5" value="180" class="custom-slider">
+                    <p class="slider-hint">Includes panels, inverter structure, and net-metering setup.</p>
+                  </div>
+
+                  <!-- Financing Option -->
+                  <div class="financing-selector">
+                    <span class="selector-label">Payment Method</span>
+                    <div class="toggle-buttons">
+                      <button type="button" class="btn btn-toggle active" id="btn-pay-cash" data-value="cash">Cash Purchase</button>
+                      <button type="button" class="btn btn-toggle" id="btn-pay-loan" data-value="loan">Financed (Loan)</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: ROI Metrics, Inverter, Allocator -->
+            <div class="right-panel flex-col">
+              
+              <!-- Combined Demand Alert Banner -->
+              <div class="combined-demand-alert" id="combined-demand-alert">
+                <i data-lucide="info" class="icon-amber" style="width:16px;height:16px;flex-shrink:0;"></i>
+                <span style="line-height: 1.4;">Combined Sizing Demand: <strong id="combined-demand-val" class="text-amber">0 kWh/mo</strong> (<span id="bill-demand-val">0 kWh</span> from bill + <span id="profiler-demand-val">0 kWh</span> from load profiler)</span>
+              </div>
+              
+              <!-- Metrics Cards -->
+              <div class="metrics-grid">
+                <!-- Recommended Solar Size -->
+                <div class="card glass-card metric-card">
+                  <div class="metric-icon bg-amber-trans">
+                    <i data-lucide="sun" class="icon-amber"></i>
+                  </div>
+                  <div class="metric-info">
+                    <span class="metric-label">Recommended System</span>
+                    <h3 class="metric-value" id="metric-system-size">0.0 <span class="unit">kW</span></h3>
+                    <p class="metric-subtext" id="metric-panel-count">0 panels required (~0 sq ft)</p>
+                  </div>
+                </div>
+
+                <!-- Annual Savings -->
+                <div class="card glass-card metric-card">
+                  <div class="metric-icon bg-green-trans">
+                    <i data-lucide="banknote" class="icon-green"></i>
+                  </div>
+                  <div class="metric-info">
+                    <span class="metric-label">Year 1 Solar Savings</span>
+                    <h3 class="metric-value text-green" id="metric-annual-savings">Rs. 0</h3>
+                    <p class="metric-subtext" id="metric-bill-offset">Offset 0% of electricity bill</p>
+                  </div>
+                </div>
+
+                <!-- Payback Period -->
+                <div class="card glass-card metric-card">
+                  <div class="metric-icon bg-blue-trans">
+                    <i data-lucide="trending-up" class="icon-blue"></i>
+                  </div>
+                  <div class="metric-info">
+                    <span class="metric-label">Payback Period (ROI)</span>
+                    <h3 class="metric-value text-blue" id="metric-payback-period">0.0 <span class="unit">years</span></h3>
+                    <p class="metric-subtext" id="metric-irr-value">0.0% Internal Return Rate</p>
+                  </div>
+                </div>
+
+                <!-- Environmental Impact -->
+                <div class="card glass-card metric-card">
+                  <div class="metric-icon bg-emerald-trans">
+                    <i data-lucide="leaf" class="icon-emerald"></i>
+                  </div>
+                  <div class="metric-info">
+                    <span class="metric-label">Environmental Offset</span>
+                    <h3 class="metric-value text-emerald" id="metric-co2-offset">0.0 <span class="unit">tons CO2/yr</span></h3>
+                    <p class="metric-subtext" id="metric-trees-planted">Equivalent to ~0 trees/yr</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Inverter Suggestion Section -->
+              <div class="card glass-card inverter-card">
+                <div class="card-header">
+                  <div class="card-title">
+                    <i data-lucide="zap" class="icon-amber"></i>
+                    <h2>Inverter Recommendation</h2>
+                  </div>
+                  <span class="badge" id="badge-inverter-type">None</span>
+                </div>
+                <div class="inverter-details-layout">
+                  <div class="inverter-description">
+                    <h3 id="recommendation-inverter-title">No Inverter Recommended</h3>
+                    <p id="recommendation-inverter-text">Please configure a monthly bill or upload an electricity bill to get custom inverter recommendations.</p>
+                  </div>
+                  <div class="inverter-stats-panel">
+                    <div class="inverter-stat">
+                      <span class="stat-lbl">Inverter Rating</span>
+                      <span class="stat-val" id="val-inverter-rating">0.0 kW</span>
+                    </div>
+                    <div class="inverter-stat">
+                      <span class="stat-lbl">Efficiency</span>
+                      <span class="stat-val">98.2%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Load Matcher Section -->
+              <div class="card glass-card load-matcher-card">
+                <div class="card-header">
+                  <div class="card-title">
+                    <i data-lucide="tv" class="icon-amber"></i>
+                    <h2>What Can You Run?</h2>
+                  </div>
+                  <span class="badge badge-scanner-hdr" id="badge-system-load">Up to 0.0 kW Load</span>
+                </div>
+                <div class="load-matcher-details">
+                  <p class="load-matcher-intro">Based on your recommended <strong id="load-matcher-kw">0.0 kW</strong> solar system, here are the appliances you can run simultaneously during peak daytime sunlight hours:</p>
+                  <div class="load-matcher-grid" id="appliance-list-container">
+                    <!-- Dynamically populated in JavaScript -->
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: APPLIANCE PROFILER (Dedicated Input Page) -->
+        <section id="tab-page-profiler" class="tab-page-content hidden-tab">
+          <div class="card glass-card load-profiler-card">
+            <div class="card-header">
+              <div class="card-title">
+                <i data-lucide="calculator" class="icon-amber"></i>
+                <h2>Custom Appliance Load Profiler</h2>
+              </div>
+              <span class="badge badge-scanner-hdr" id="badge-profiler-total">0.0 kWh/day</span>
+            </div>
+            
+            <div class="load-profiler-details">
+              <p class="load-matcher-intro">Build your home load profile. Enter your appliances, quantities, power ratings, and daily operating hours to compute your energy footprint and automatically size your solar requirements.</p>
+              
+              <div class="table-scroll-container">
+                <table class="projection-table" id="profiler-table" style="font-size: 0.85rem;">
+                  <thead>
+                    <tr>
+                      <th>Appliance</th>
+                      <th>Qty</th>
+                      <th>Watts</th>
+                      <th>Hrs/Day</th>
+                      <th>Daily kWh</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="profiler-tbody">
+                    <!-- Dynamically populated in JavaScript -->
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Inline Add Appliance Form -->
+              <div class="add-appliance-form-container">
+                <h3 class="form-section-title">Add Custom Appliance</h3>
+                <div class="add-appliance-grid">
+                  <div class="form-group">
+                    <label for="prof-name">Appliance Name</label>
+                    <input type="text" id="prof-name" placeholder="e.g. Microwave" class="form-control">
+                  </div>
+                  <div class="form-group">
+                    <label for="prof-qty">Qty</label>
+                    <input type="number" id="prof-qty" min="1" max="100" value="1" class="form-control">
+                  </div>
+                  <div class="form-group">
+                    <label for="prof-watts">Watts</label>
+                    <input type="number" id="prof-watts" min="1" max="10000" value="150" class="form-control">
+                  </div>
+                  <div class="form-group">
+                    <label for="prof-hours">Hrs/Day</label>
+                    <input type="number" id="prof-hours" min="0.5" max="24" step="0.5" value="6" class="form-control">
+                  </div>
+                  <div class="form-group flex-col justify-end" style="justify-content: flex-end;">
+                    <button id="btn-add-appliance" class="btn btn-sm btn-primary">Add Appliance</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="profiler-summary-bar">
+                <div class="profiler-summary-metrics">
+                  <div class="prof-summary-stat">
+                    <span class="stat-lbl">Connected Peak Load</span>
+                    <span class="stat-val text-amber" id="prof-val-peak">0.00 kW</span>
+                  </div>
+                  <div class="prof-summary-stat">
+                    <span class="stat-lbl">Daily Energy Consumption</span>
+                    <span class="stat-val text-green" id="prof-val-daily">0.00 kWh</span>
+                  </div>
+                  <div class="prof-summary-stat">
+                    <span class="stat-lbl">Monthly Sizing Estimate</span>
+                    <span class="stat-val text-blue" id="prof-val-monthly">0.0 kWh</span>
+                  </div>
+                </div>
+                <button id="btn-apply-load-bill" class="btn btn-sm btn-primary">
+                  <i data-lucide="sparkles" style="width:14px;height:14px;vertical-align:middle;display:inline-block;margin-right:4px;"></i> Sync Sized Load to Calculator
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: BILL SCANNER -->
+        <section id="tab-page-scanner" class="tab-page-content active-tab">
+          <div class="card glass-card upload-card narrow-page-card">
+            <div class="card-header">
+              <div class="card-title">
+                <i data-lucide="file-text" class="icon-amber"></i>
+                <h2>Analyze Electricity Bill</h2>
+              </div>
+              <span class="badge badge-scanner-hdr">Smart Scanner</span>
+            </div>
+            
+            <div class="dropzone" id="bill-dropzone">
+              <input type="file" id="bill-file-input" accept="image/*" class="hidden-input">
+              <div class="dropzone-content" id="dropzone-idle">
+                <div class="upload-icon-container">
+                  <i data-lucide="upload-cloud" class="upload-icon"></i>
+                </div>
+                <p class="upload-text">Drag & drop your electricity bill here</p>
+                <p class="upload-subtext">Supports PNG, JPG, JPEG</p>
+                <button class="btn btn-sm btn-secondary" onclick="document.getElementById('bill-file-input').click()">Browse Files</button>
+              </div>
+              
+              <!-- Scanning Preview -->
+              <div class="dropzone-content hidden" id="dropzone-scanning">
+                <div class="image-preview-container">
+                  <img id="bill-image-preview" src="" alt="Bill Preview">
+                  <div class="scanner-laser"></div>
+                </div>
+                <p class="scanning-status">Scanning bill details...</p>
+                <div class="progress-bar-container">
+                  <div class="progress-bar-fill" id="scan-progress"></div>
+                </div>
+              </div>
+
+              <!-- Scan Complete / Verification -->
+              <div class="dropzone-content hidden" id="dropzone-success">
+                <div class="success-icon-container" style="color: var(--color-amber);">
+                  <i data-lucide="clipboard-check" class="success-icon"></i>
+                </div>
+                <p class="success-text">Verify Extracted Details</p>
+                <p class="success-details" style="margin-bottom: 8px;">Confirm or edit the scanned values below:</p>
+                
+                <div class="verification-fields">
+                  <div class="verify-field-group">
+                    <label for="verify-monthly-bill">Avg. Bill (Rs.)</label>
+                    <input type="number" id="verify-monthly-bill" class="verify-input" min="0" max="150000">
+                  </div>
+                  <div class="verify-field-group">
+                    <label for="verify-tariff-rate">Rate (Rs./kWh)</label>
+                    <input type="number" id="verify-tariff-rate" class="verify-input" min="0" max="80" step="0.01">
+                  </div>
+                </div>
+                
+                <div class="verify-buttons">
+                  <button class="btn btn-sm btn-primary" id="btn-confirm-apply" style="width: 100%; max-width: 200px;">Confirm & Apply</button>
+                  <button class="btn btn-xs btn-outline" id="btn-reset-scan">Scan Another Bill</button>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Sample Bills Helper -->
+            <div class="sample-bills-container">
+              <p class="sample-title">Don't have a bill handy?</p>
+              <div class="sample-buttons">
+                <button class="btn btn-xs btn-outline sample-btn" data-type="residential-low">Sample Low Bill</button>
+                <button class="btn btn-xs btn-outline sample-btn" data-type="residential-high">Sample High Bill</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: FINANCIAL REPORTS -->
+        <section id="tab-page-financials" class="tab-page-content hidden-tab">
+          <div class="flex-col gap-large">
+            
+            <!-- Chart Section -->
+            <div class="card glass-card chart-card">
+              <div class="chart-header">
+                <div class="chart-tabs">
+                  <button class="chart-tab active" data-chart="savings">25-Year Cumulative Savings</button>
+                  <button class="chart-tab" data-chart="bills">Monthly Costs: Before vs. After</button>
+                </div>
+              </div>
+              <div class="chart-container">
+                <canvas id="roiChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Financial Breakdown Table -->
+            <div class="card glass-card breakdown-card">
+              <div class="card-header">
+                <div class="card-title">
+                  <i data-lucide="table" class="icon-blue"></i>
+                  <h2>25-Year Financial Projection</h2>
+                </div>
+              </div>
+              <div class="table-scroll-container">
+                <table class="projection-table" id="projection-table">
+                  <thead>
+                    <tr>
+                      <th>Year</th>
+                      <th>Utility Bill (Without Solar)</th>
+                      <th>Solar System Cost/Loan</th>
+                      <th>Utility Bill (With Solar)</th>
+                      <th>Annual Savings</th>
+                      <th>Cumulative Cash Flow</th>
+                    </tr>
+                  </thead>
+                  <tbody id="projection-tbody">
+                    <!-- Javascript will generate this dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation Tab Bar -->
+  <nav class="mobile-bottom-nav">
+    <button class="mobile-nav-item active" data-tab="scanner">
+      <i data-lucide="file-text"></i>
+      <span>Scanner</span>
+    </button>
+    <button class="mobile-nav-item" data-tab="profiler">
+      <i data-lucide="calculator"></i>
+      <span>Profiler</span>
+    </button>
+    <button class="mobile-nav-item" data-tab="dashboard">
+      <i data-lucide="layout-dashboard"></i>
+      <span>ROI Calc</span>
+    </button>
+    <button class="mobile-nav-item" data-tab="financials">
+      <i data-lucide="trending-up"></i>
+      <span>Financials</span>
+    </button>
+  </nav>
+
+  <!-- Scanner API Key Config Modal -->
+  <div id="settings-modal" class="modal-overlay hidden">
+    <div class="modal glass-card">
+      <div class="modal-header">
+        <h2>API Settings</h2>
+        <button id="btn-close-modal" class="btn-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>To enable real-time OCR and smart electricity bill analysis, enter your Scanner API Key below.</p>
+        
+        <div class="alert alert-info">
+          <i data-lucide="shield-check"></i>
+          <span>Your key is saved locally in your browser's <strong>localStorage</strong>. It is never uploaded to any third-party server.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="input-api-key">Scanner API Key</label>
+          <div class="input-password-wrapper">
+            <input type="password" id="input-api-key" placeholder="Enter API Key" class="form-control">
+            <button id="btn-toggle-key-visibility" class="btn btn-sm btn-icon-text">Show</button>
+          </div>
+          <span class="input-help">Configure your platform API access key.</span>
+        </div>
+
+        <div class="api-key-status" id="api-key-status-msg">
+          <!-- Status icon and message will go here -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-clear-key" class="btn btn-danger">Clear Key</button>
+        <button id="btn-save-key" class="btn btn-primary">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Local Configuration (Gitignored) -->
+  <script src="config.js" onerror="console.log('config.js not found - relying on manual inputs or client settings')"></script>
+  <!-- Application JS -->
+  <script src="app.js"></script>
+  
+  <script>
+    // Initialize Lucide Icons
+    if (window.lucide) {
+      lucide.createIcons();
+    }
+  </script>
+</body>
+</html>
